@@ -1,0 +1,57 @@
+version: 2
+
+models:
+  - name: stg_orders
+    description: "Cleaned orders with renamed keys, city parsed, and is_delivered derived."
+    columns:
+      - name: order_id
+        tests: [unique, not_null]
+      - name: customer_id
+        tests: [not_null]
+      - name: restaurant_id
+        tests: [not_null]
+      - name: order_status
+        tests:
+          - accepted_values:
+              values: ['Delivered', 'Cancelled', 'Refunded']
+  - name: stg_order_items
+    description: "Typed order line items."
+    columns:
+      - name: order_item_id
+        tests: [unique, not_null]
+      - name: order_id
+        tests:
+          - not_null
+          - relationships: { to: ref('stg_orders'), field: order_id }
+  - name: stg_restaurants
+    description: "Restaurant dimension with messy fields parsed (--, ₹, ratings)."
+    columns:
+      - name: restaurant_id
+        tests: [unique, not_null]
+  - name: stg_users
+    description: "Customer dimension with lowercased email and typed age/family size."
+    columns:
+      - name: customer_id
+        tests: [unique, not_null]
+  - name: stg_food
+    description: "Food item dimension."
+    columns:
+      - name: f_id
+        tests: [unique, not_null]
+  - name: stg_menu
+    description: "Menu entries joined to restaurants and food items."
+    columns:
+      - name: menu_id
+        tests: [unique, not_null]
+      - name: restaurant_id
+        tests:
+          - not_null
+          - relationships: { to: ref('stg_restaurants'), field: restaurant_id }
+  - name: stg_reviews
+    description: "Reviews enriched with the restaurant city."
+    columns:
+      - name: review_id
+        tests: [unique, not_null]
+      - name: order_id
+        tests:
+          - relationships: { to: ref('stg_orders'), field: order_id }

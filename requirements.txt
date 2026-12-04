@@ -1,0 +1,9 @@
+# AI apps + local dbt helper dependencies.
+# Snowflake + dbt themselves are installed separately (dbt-snowflake / Airflow image).
+openai>=1.40,<2
+snowflake-connector-python[pandas]>=3.7,<5
+streamlit>=1.36,<2
+python-dotenv>=1.0,<2
+pandas>=2.0,<3
+numpy>=1.26,<3
+pyarrow>=15,<22

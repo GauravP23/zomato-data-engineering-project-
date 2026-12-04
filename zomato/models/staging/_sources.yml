@@ -1,0 +1,43 @@
+version: 2
+
+sources:
+  - name: raw
+    database: ZOMATO
+    schema: RAW
+    description: "Bronze layer — raw CSVs loaded from S3 with COPY INTO."
+    tables:
+      - name: restaurants
+        description: "This table contains the raw data of restaurants from Zomato."
+        columns:
+          - name: id
+            tests: [not_null]
+      - name: users
+        description: "This table contains the raw data of users from Zomato."
+        columns:
+          - name: user_id
+            tests: [not_null]
+      - name: food
+        description: "This table contains the raw data of food items from Zomato."
+        columns:
+          - name: f_id
+            tests: [not_null]
+      - name: menu
+        description: "This table contains the raw data of menus from Zomato."
+        columns:
+          - name: menu_id
+            tests: [not_null]
+      - name: orders
+        description: "This table contains the raw data of orders from Zomato."
+        columns:
+          - name: order_id
+            tests: [unique, not_null]
+      - name: order_items
+        description: "This table contains the raw data of order items from Zomato."
+        columns:
+          - name: order_item_id
+            tests: [unique, not_null]
+      - name: reviews
+        description: "This table contains the raw data of reviews from Zomato."
+        columns:
+          - name: review_id
+            tests: [unique, not_null]

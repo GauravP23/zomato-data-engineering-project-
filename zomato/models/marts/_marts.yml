@@ -1,0 +1,85 @@
+version: 2
+
+models:
+  - name: dim_customer
+    description: "Customer dimension with derived age segments."
+    columns:
+      - name: customer_id
+        tests: [unique, not_null]
+      - name: age_segment
+        tests:
+          - accepted_values:
+              values: ['Gen Z', 'Millennial', 'Gen X', 'Boomer', 'Unknown']
+
+  - name: dim_restaurants
+    description: "Restaurant dimension."
+    columns:
+      - name: restaurant_id
+        tests: [unique, not_null]
+
+  - name: dim_food
+    description: "Food item dimension."
+    columns:
+      - name: f_id
+        tests: [unique, not_null]
+
+  - name: dim_date
+    description: "Generated daily calendar spine (2024-01-01 → 2026-12-31)."
+    columns:
+      - name: date_day
+        tests: [unique, not_null]
+
+  - name: fct_orders
+    description: "Incremental order fact, MERGE on order_id."
+    columns:
+      - name: order_id
+        tests: [unique, not_null]
+      - name: customer_id
+        tests:
+          - relationships: { to: ref('dim_customer'), field: customer_id }
+      - name: restaurant_id
+        tests:
+          - relationships: { to: ref('dim_restaurants'), field: restaurant_id }
+      - name: order_status
+        tests:
+          - accepted_values:
+              values: ['Delivered', 'Cancelled', 'Refunded']
+
+  - name: fact_order_items
+    description: "Incremental order-item fact, MERGE on order_item_id."
+    columns:
+      - name: order_item_id
+        tests: [unique, not_null]
+      - name: order_id
+        tests:
+          - relationships: { to: ref('fct_orders'), field: order_id }
+
+  - name: mart_daily_city_revenue
+    description: "Daily GMV / AOV / cancel rate per city."
+    columns:
+      - name: order_date
+        tests: [not_null]
+      - name: city
+        tests: [not_null]
+      - name: gmv
+        tests: [not_null]
+
+  - name: mart_restaurant_performance
+    description: "Orders, revenue, ratings and delivery time per restaurant."
+    columns:
+      - name: restaurant_id
+        tests: [unique, not_null]
+
+  - name: mart_delivery_sla
+    description: "p50/p90 delivery time per city and order hour."
+    columns:
+      - name: city
+        tests: [not_null]
+
+  - name: mart_review_insights
+    description: "LLM-enriched review sentiment/topic aggregates (tag: ai)."
+    columns:
+      - name: sentiment_label
+        tests:
+          - accepted_values:
+              values: ['positive', 'negative', 'neutral']
