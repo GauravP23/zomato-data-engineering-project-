@@ -1,7 +1,5 @@
 # Zomato AI Data Engineering — End-to-End Project
 
-> 🎥 **Video walkthrough:** [Watch the full project tutorial on YouTube](https://youtu.be/kYwaNMQ3XT8?si=Ge8ilVxkmGQS6iIg)
-
 A complete batch data pipeline that takes Zomato-style food delivery data from raw CSVs all the way to AI-powered analytics:
 
 **Zomato/Food Delivery Dataset → Amazon S3 → Snowflake → dbt → Airflow → AI (OpenAI)**
@@ -10,13 +8,30 @@ The dataset lands in an S3 data lake and flows into Snowflake through a keyless 
 
 ![Architecture](docs/architecture.png)
 
-> 📂 **Dataset + project slides:** [Google Drive folder](https://drive.google.com/drive/folders/1FEnGWMHhHzzTUCZOw1-YnH2v3DMuM-rs?usp=sharing) — download the CSVs here and place them under `data/` (they're too large to commit to the repo).
+## Dataset
+
+The pipeline expects seven CSV files under `data/`. The folder is gitignored
+because it is large (~2.3 GB); place the files there before running the load.
+
+| File | Rows (approx.) | Grain |
+|---|---|---|
+| `data/restaurants.csv` | ~148K | one row per restaurant (messy real-world fields) |
+| `data/users.csv` | ~1M | one row per customer |
+| `data/food.csv` | ~45K | one row per food item |
+| `data/menu.csv` | ~1M | one row per restaurant × food item |
+| `data/orders.csv` | 10M | one row per order |
+| `data/order_items.csv` | ~23M | one row per order line |
+| `data/reviews.csv` | 300K | one free-text review per row |
+
+The four dimension files keep their leading index column; the three fact files
+(`orders`, `order_items`, `reviews`) are clean and typed. Column order is
+mirrored exactly by the DDL in [`snowflake/04_raw_tables.sql`](snowflake/04_raw_tables.sql).
 
 ## What gets built
 
 | Layer | Where | What |
 |---|---|---|
-| **Source** | `data/` (local) | 4 real dimension CSVs (restaurants, users, food, menu) + 3 generated fact files: **10M orders**, **~23M order items**, **300K free-text reviews** |
+| **Source** | `data/` (local) | 4 dimension CSVs (restaurants, users, food, menu) + 3 fact CSVs: **10M orders**, **~23M order items**, **300K free-text reviews** |
 | **Lake** | Amazon S3 | One bucket, `raw/<table>/` folder per CSV |
 | **Bronze** | Snowflake `ZOMATO.RAW` | `COPY INTO` from S3 via a keyless storage integration |
 | **Silver** | Snowflake `ZOMATO.STAGING` | dbt staging views — clean, type, rename every source |
@@ -61,7 +76,7 @@ Python · Pandas · Amazon S3 · Snowflake · dbt (dbt-snowflake) · Apache Airf
 └── README.md
 ```
 
-> `data/` (~2.3 GB of CSVs), `.env`, logs, generated embeddings, and dbt `target/` artifacts are intentionally not committed — get the dataset and slides from the [Google Drive folder](https://drive.google.com/drive/folders/1FEnGWMHhHzzTUCZOw1-YnH2v3DMuM-rs?usp=sharing).
+> `data/` (~2.3 GB of CSVs), `.env`, logs, generated embeddings, and dbt `target/` artifacts are intentionally not committed. Place the seven CSVs under `data/` as described in [Dataset](#dataset).
 
 ## Prerequisites
 
